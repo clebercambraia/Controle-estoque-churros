@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Seu Churros Litoral SC - Gestão</title>
+
+    <!-- Configurações de Aplicativo (PWA) -->
+    <meta name="theme-color" content="#3d2b1f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="logo.jpg">
+    
+    <!-- Link para o Manifesto Gerado via Script abaixo -->
+    <link rel="manifest" id="pwa-manifest">
+
+    <style>
+        :root { 
+            --vinho-retro: #6d1a1a;
+            --marrom-couro: #3d2b1f; 
+            --bege-papel: #f4ece1;
+            --creme-claro: #fffaf0;
+            --ouro-velho: #a6894a;
+            --vermelho-alerta: #ff0000;
+            --verde-lousa: #2d5a27;
+            --azul-relatorio: #2c3e50;
+        }
+
+        * { box-sizing: border-box; transition: all 0.2s ease; }
+        
+        body { 
+            font-family: 'Georgia', serif; 
+            background-color: var(--bege-papel); 
+            margin: 0; padding-bottom: 50px; color: var(--marrom-couro);
+            /* Ajuste para telas com entalhe (iPhone/Android novos) */
+            padding-top: env(safe-area-inset-top);
+        }
+        
+        header { 
+            background-color: var(--marrom-couro); 
+            padding: 25px 0;
+            text-align: center; 
+            border-bottom: 4px double var(--ouro-velho);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        
+        .brand-container { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+
+        .logo-main {
+            width: 80px; height: 80px;
+            border: 2px solid var(--ouro-velho);
+            border-radius: 50%; padding: 5px;
+            background: var(--creme-claro);
+            margin-bottom: 10px; object-fit: cover;
+        }
+
+        .brand-name {
+            color: var(--ouro-velho); font-size: 1.6rem;
+            text-transform: uppercase; letter-spacing: 2px;
+            margin: 0; font-weight: bold;
+        }
+
+        .brand-sub { color: var(--bege-papel); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; opacity: 0.9; }
+
+        .container { width: 94%; max-width: 500px; margin: 15px auto 0; }
+
+        .card { background: var(--creme-claro); padding: 15px; border-radius: 4px; border: 1px solid #d3c5ae; margin-bottom: 20px; }
+        
+        .total-card { text-align: center; border: 2px solid var(--ouro-velho); }
+        .total-card h2 { margin: 5px 0; font-size: 2rem; color: var(--vinho-retro); font-family: 'Courier New', monospace; }
+
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.7rem; text-transform: uppercase; }
+        input { width: 100%; padding: 12px; background: #fff; border: 1px solid var(--marrom-couro); margin-bottom: 10px; font-size: 1rem; border-radius: 4px; }
+
+        .btn-principal { background: var(--marrom-couro); color: var(--ouro-velho); border: 1px solid var(--ouro-velho); padding: 15px; width: 100%; cursor: pointer; text-transform: uppercase; font-weight: bold; border-radius: 4px; }
+
+        ul { list-style: none; padding: 0; }
+        li { background: var(--creme-claro); margin-bottom: 10px; padding: 12px; border: 1px solid #d3c5ae; border-left: 5px solid var(--marrom-couro); border-radius: 4px; }
+        
+        .relatorio-box { background: #1a1a1a; color: #00ff41; font-family: 'Courier New', monospace; padding: 10px; font-size: 0.7rem; max-height: 180px; overflow-y: auto; border-radius: 4px; margin: 10px 0; line-height: 1.4; }
+        
+        .btn-whats-inventario { background: var(--verde-lousa); color: white; border: none; padding: 12px; width: 100%; font-weight: bold; margin-bottom: 8px; border-radius: 4px; }
+        .btn-whats-movimento { background: var(--azul-relatorio); color: white; border: none; padding: 12px; width: 100%; font-weight: bold; margin-bottom: 8px; border-radius: 4px; }
+        
+        @keyframes alertaPiscar { 50% { border-color: var(--vermelho-alerta); box-shadow: 0 0 10px rgba(255,0,0,0.2); } }
+        .item-critico { border: 2px solid var(--vermelho-alerta) !important; animation: alertaPiscar 1.2s infinite; }
+    </style>
+</head>
+<body onclick="desbloquearAudio()">
+
+<audio id="somSirene"><source src="https://assets.mixkit.co" type="audio/mpeg"></audio>
+
+<header>
+    <div class="brand-container">
+        <img src="logo.jpg" class="logo-main" onerror="this.src='https://cdn-icons-png.flaticon.com'">
+        <h1 class="brand-name">Seu Churros</h1>
+        <span class="brand-sub">Gestão de Inventário</span>
+    </div>
+</header>
+
+<div class="container">
+    <div class="card total-card">
+        <label>Patrimônio Total (R$)</label>
+        <h2 id="valorTotalGeral">R$ 0,00</h2>
+    </div>
+
+    <div class="card">
+        <label>Novo Registro</label>
+        <input type="text" id="nome" placeholder="Produto">
+        <div style="display: flex; gap: 10px;">
+            <input type="number" id="quantidade" placeholder="Qtd" style="flex:1">
+            <input type="number" id="valor" step="0.01" placeholder="R$ Unit" style="flex:1">
+        </div>
+        <button class="btn-principal" onclick="salvar()">Registrar Entrada</button>
+    </div>
+
+    <ul id="listaEstoque"></ul>
+
+    <div class="card">
+        <label>Histórico de Movimentos</label>
+        <div class="relatorio-box" id="logMovimentacao">Sem registros...</div>
+        <button class="btn-whats-inventario" onclick="enviarSoInventario()"> WhatsApp Inventário</button>
+        <button class="btn-whats-movimento" onclick="enviarSoMovimentacao()"> WhatsApp Histórico</button>
+    </div>
+</div>
+
+<script>
+    // --- LÓGICA DE INSTALAÇÃO (PWA) ---
+    const manifest = {
+        "name": "Seu Churros Gestão",
+        "short_name": "Seu Churros",
+        "start_url": ".",
+        "display": "standalone",
+        "background_color": "#f4ece1",
+        "theme_color": "#3d2b1f",
+        "icons": [{ "src": "logo.jpg", "sizes": "512x512", "type": "image/jpeg" }]
+    };
+    const manifestStr = JSON.stringify(manifest);
+    const blob = new Blob([manifestStr], {type: 'application/json'});
+    document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
+
+    if ('serviceWorker' in navigator) {
+        const swCode = `self.addEventListener('fetch', function(e) { e.respondWith(fetch(e.request)); });`;
+        const swBlob = new Blob([swCode], {type: 'text/javascript'});
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob));
+    }
+
+    // --- LÓGICA DO SISTEMA ---
+    let estoque = JSON.parse(localStorage.getItem('ch_estoque_v17')) || [];
+    let movimentacoes = JSON.parse(localStorage.getItem('ch_log_v17')) || [];
+    let audioIniciado = false;
+
+    function formatar(v) { return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+    function desbloquearAudio() { if(!audioIniciado){ audioIniciado=true; document.getElementById('somSirene').play().then(()=>document.getElementById('somSirene').pause()); } }
+
+    function atualizarTela() {
+        const lista = document.getElementById('listaEstoque');
+        lista.innerHTML = "";
+        let total = 0;
+
+        estoque.forEach((item, index) => {
+            const subtotal = item.quantidade * item.valor;
+            total += subtotal;
+            const critico = item.quantidade <= 2 ? 'item-critico' : '';
+
+            lista.innerHTML += `
+                <li class="${critico}">
+                    <div style="display:flex; justify-content:space-between; align-items:center">
+                        <strong>${item.nome}</strong>
+                        <div>
+                            <button onclick="ajustar(${index}, -1)" style="padding:5px 10px">-</button>
+                            <span style="margin:0 10px">${item.quantidade}</span>
+                            <button onclick="ajustar(${index}, 1)" style="padding:5px 10px">+</button>
+                        </div>
+                    </div>
+                    <div style="font-size:0.8rem; color:#666; margin-top:5px">
+                        Unit: ${formatar(item.valor)} | Total: ${formatar(subtotal)}
+                    </div>
+                </li>`;
+        });
+
+        document.getElementById('valorTotalGeral').innerText = formatar(total);
+        document.getElementById('logMovimentacao').innerText = movimentacoes.slice(-10).join('\n') || "Sem registros...";
+        localStorage.setItem('ch_estoque_v17', JSON.stringify(estoque));
+        localStorage.setItem('ch_log_v17', JSON.stringify(movimentacoes));
+    }
+
+    function salvar() {
+        const nome = document.getElementById('nome').value;
+        const qtd = parseInt(document.getElementById('quantidade').value);
+        const val = parseFloat(document.getElementById('valor').value);
+
+        if(nome && qtd && val) {
+            estoque.push({nome, quantidade: qtd, valor: val});
+            movimentacoes.push(`[ENTRADA] ${nome}: +${qtd}`);
+            atualizarTela();
+            document.getElementById('nome').value = "";
+            document.getElementById('quantidade').value = "";
+            document.getElementById('valor').value = "";
+        }
+    }
+
+    function ajustar(index, delta) {
+        estoque[index].quantidade += delta;
+        movimentacoes.push(`[AJUSTE] ${estoque[index].nome}: ${delta > 0 ? '+' : ''}${delta}`);
+        if(estoque[index].quantidade < 0) estoque[index].quantidade = 0;
+        atualizarTela();
+    }
+
+    function enviarSoInventario() {
+        let msg = "*RESUMO DE INVENTÁRIO - SEU CHURROS*\n\n";
+        estoque.forEach(i => msg += `• ${i.nome}: ${i.quantidade} un\n`);
+        window.open(`https://wa.me{encodeURIComponent(msg)}`);
+    }
+
+    function enviarSoMovimentacao() {
+        let msg = "*HISTÓRICO DE MOVIMENTOS*\n\n" + movimentacoes.slice(-15).join('\n');
+        window.open(`https://wa.me{encodeURIComponent(msg)}`);
+    }
+
+    atualizarTela();
+</script>
+</body>
+</html>
